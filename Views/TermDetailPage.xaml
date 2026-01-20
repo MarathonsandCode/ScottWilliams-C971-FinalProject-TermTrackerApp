@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels"
+             xmlns:converters="clr-namespace:ScottWilliams_C971_FinalProject_TermTrackerApp.Converters"
+             x:Class="ScottWilliams_C971_FinalProject_TermTrackerApp.Views.TermDetailPage"
+             Title="Term Details">
+
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:InverseBoolConverter x:Key="InverseBoolConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+
+            <Entry Placeholder="Title" Text="{Binding Title}" />
+            <DatePicker Date="{Binding StartDate}" />
+            <DatePicker Date="{Binding EndDate}" />
+            <Button Text="Save" Command="{Binding SaveCommand}" />
+            <Button Text="Delete" 
+                    Command="{Binding DeleteCommand}" 
+                    IsVisible="{Binding IsEditing}" />
+            
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
