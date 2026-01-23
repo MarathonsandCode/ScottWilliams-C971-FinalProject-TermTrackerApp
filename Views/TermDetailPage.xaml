@@ -14,16 +14,59 @@
     </ContentPage.Resources>
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="15">
+        <VerticalStackLayout Padding="20"
+                             Spacing="16">
 
-            <Entry Placeholder="Title" Text="{Binding Title}" />
-            <DatePicker Date="{Binding StartDate}" />
-            <DatePicker Date="{Binding EndDate}" />
-            <Button Text="Save" Command="{Binding SaveCommand}" />
-            <Button Text="Delete" 
-                    Command="{Binding DeleteCommand}" 
-                    IsVisible="{Binding IsEditing}" />
+            <Entry Placeholder="Term Title"
+                   Text="{Binding Title}" />
             
+            <VerticalStackLayout>
+                <Label Text="Start Date" />
+                <DatePicker Date="{Binding StartDate}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout>
+                <Label Text="End Date" />
+                <DatePicker Date="{Binding EndDate}" />
+            </VerticalStackLayout>
+
+            <Button Text="Save Term"
+                    Command="{Binding SaveCommand}" />
+            <Button Text="Delete Term"
+                    Command="{Binding DeleteCommand}"
+                    IsVisible="{Binding IsEditing}" />
+
+            <Label Text="Courses"
+                   FontAttributes="Bold"
+                   FontSize="18"
+                   Margin="0,20,0,0" />
+            
+            <Button Text="Add Course"
+                    Command="{Binding AddCourseCommand}" />
+            
+            <CollectionView ItemsSource="{Binding Courses}"
+                            SelectionMode="Single"
+                            SelectedItem="{Binding SelectedCourse, Mode=TwoWay}">
+                
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+
+                        <Border Padding="10"
+                                Margin="0,5">
+
+                            <VerticalStackLayout>
+                                <Label Text="{Binding Title}"
+                                       FontAttributes="Bold" />
+                                <Label Text="{Binding StartDate, StringFormat='Start: {0:d}'}" />
+                                <Label Text="{Binding EndDate, StringFormat='End: {0:d}'}" />
+                                <Label Text="{Binding Status}" />
+                            </VerticalStackLayout>
+                            
+                        </Border>
+                        
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

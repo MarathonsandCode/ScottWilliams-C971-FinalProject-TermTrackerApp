@@ -24,15 +24,16 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp
 
             // Repositories 
             builder.Services.AddSingleton<ITermRepository, TermRepository>();
+            builder.Services.AddSingleton<ICourseRepository, CourseRepository>();
 
             // ViewModels 
             builder.Services.AddTransient<TermListViewModel>();
             builder.Services.AddTransient<TermDetailViewModel>();
+            builder.Services.AddTransient<CourseDetailViewModel>();
 
             // Views 
             builder.Services.AddTransient<TermListPage>();
             builder.Services.AddTransient<TermDetailPage>();
-
 
 #if DEBUG
             builder.Logging.AddDebug();

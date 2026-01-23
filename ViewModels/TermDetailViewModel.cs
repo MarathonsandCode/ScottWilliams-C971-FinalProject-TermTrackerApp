@@ -1,102 +1,130 @@
-﻿using ScottWilliams_C971_FinalProject_TermTrackerApp.Models;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using ScottWilliams_C971_FinalProject_TermTrackerApp.Models;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.Repositories;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Windows.Input;
+using ScottWilliams_C971_FinalProject_TermTrackerApp.Views;
+
 
 namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 {
-    public class TermDetailViewModel : ViewModelBase, IQueryAttributable
-    {
-        private readonly ITermRepository _repo;
+	public partial class TermDetailViewModel : ObservableObject, IQueryAttributable
+	{
+		private readonly ITermRepository _repo;
+		private readonly ICourseRepository _courseRepo;
 
-        private int _id;
-        public int Id
-        {
-            get => _id;
-            set
-            {
-                if (SetProperty(ref _id, value))
-                    OnPropertyChanged(nameof(IsEditing));
-            }
-        }
+		public TermDetailViewModel(ITermRepository repo, ICourseRepository courseRepo)
+		{
+			_repo = repo;
+			_courseRepo = courseRepo;
 
-        public bool IsEditing => Id > 0;
+			StartDate = DateTime.Today;
+			EndDate = DateTime.Today;
+		}
 
-        private string _title;
-        public string Title
-        {
-            get => _title;
-            set => SetProperty(ref _title, value);
-        }
 
-        private DateTime _startDate;
-        public DateTime StartDate
-        {
-            get => _startDate;
-            set => SetProperty(ref _startDate, value);
-        }
+		// Term Properties
 
-        private DateTime _endDate;
-        public DateTime EndDate
-        {
-            get => _endDate;
-            set => SetProperty(ref _endDate, value);
-        }
 
-        public ICommand SaveCommand { get; }
-        public ICommand DeleteCommand { get; }
+		[ObservableProperty]
+		private int termId;
 
-        public TermDetailViewModel(ITermRepository repo)
-        {
-            _repo = repo;
+		[ObservableProperty]
+		private string title;
 
-            SaveCommand = new Command(OnSave);
-            DeleteCommand = new Command(OnDelete);
+		[ObservableProperty]
+		private DateTime startDate;
 
-            StartDate = DateTime.Today;
-            EndDate = DateTime.Today;
-        }
+		[ObservableProperty]
+		private DateTime endDate;
 
-        public async void ApplyQueryAttributes(IDictionary<string, object> query)
-        {
-            if (query.ContainsKey("termId"))
-            {
-                Id = Convert.ToInt32(query["termId"]);
-                var term = await _repo.GetAsync(Id);
+		public bool IsEditing => TermId != 0;
 
-                if (term != null)
-                {
-                    Title = term.Title;
-                    StartDate = term.StartDate;
-                    EndDate = term.EndDate;
-                }
-            }
-        }
 
-        private async void OnSave()
-        {
-            var term = new Term
-            {
-                TermID = Id,
-                Title = Title,
-                StartDate = StartDate,
-                EndDate = EndDate
-            };
+		// Course List
 
-            await _repo.SaveAsync(term);
-            await Shell.Current.GoToAsync("..");
-        }
 
-        private async void OnDelete()
-        {
-            if (IsEditing)
-            {
-                await _repo.DeleteAsync(Id);
-                await Shell.Current.GoToAsync("..");
-            }
-        }
-    }
+		[ObservableProperty]
+		private List<Course> courses;
+
+		[ObservableProperty]
+		private Course selectedCourse;
+
+		partial void OnSelectedCourseChanged(Course value)
+		{
+			if (value != null)
+			{
+				SelectCourseCommand.Execute(value);
+				SelectedCourse = null;
+			}
+		}
+
+
+		// Commands
+
+
+		[RelayCommand]
+		private async Task SaveAsync()
+		{
+			var term = new Term
+			{
+				TermID = TermId,
+				Title = Title,
+				StartDate = StartDate,
+				EndDate = EndDate
+			};
+
+			await _repo.SaveAsync(term);
+			await Shell.Current.GoToAsync("..");
+		}
+
+		[RelayCommand]
+		private async Task DeleteAsync()
+		{
+			if (TermId != 0)
+				await _repo.DeleteAsync(TermId);
+
+			await Shell.Current.GoToAsync("..");
+		}
+
+		[RelayCommand]
+		private async Task AddCourseAsync()
+		{
+			await Shell.Current.GoToAsync($"{nameof(CourseDetailPage)}?termId={TermId}");
+		}
+
+		[RelayCommand]
+		private async Task SelectCourseAsync(Course course)
+		{
+			if (course == null)
+				return;
+
+			await Shell.Current.GoToAsync($"{nameof(CourseDetailPage)}?courseId={course.CourseId}");
+		}
+
+
+		// Navigation Loader
+
+		public void ApplyQueryAttributes(IDictionary<string, object> query)
+		{
+			_ = LoadAsync(query);
+		}
+
+		private async Task LoadAsync(IDictionary<string, object> query)
+		{
+			if (query.TryGetValue("termId", out var termId))
+			{
+				TermId = Convert.ToInt32(termId);
+
+				var term = await _repo.GetAsync(TermId);
+				if (term != null)
+				{
+					Title = term.Title;
+					StartDate = term.StartDate;
+					EndDate = term.EndDate;
+				}
+
+				Courses = await _courseRepo.GetCoursesForTermAsync(TermId);
+			}
+		}
+	}
 }
-
