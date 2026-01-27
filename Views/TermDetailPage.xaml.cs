@@ -9,4 +9,15 @@ public partial class TermDetailPage : ContentPage
 		InitializeComponent();
 		BindingContext = vm;
     }
+
+	protected override async void OnAppearing()
+	{
+		base.OnAppearing();
+
+		if (BindingContext is TermDetailViewModel vm)
+		{
+			await vm.LoadCoursesAsync();
+		}
+	}
+
 }

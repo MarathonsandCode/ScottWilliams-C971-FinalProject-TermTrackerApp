@@ -1,167 +1,123 @@
-﻿
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.Models;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.Repositories;
-
-
+using ScottWilliams_C971_FinalProject_TermTrackerApp.Views;
+using System;
+using System.Collections.Generic;
+using System.Text;
 
 namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 {
-    public partial class CourseDetailViewModel : ObservableObject, IQueryAttributable
-    {
-        private readonly ICourseRepository _repo;
+	public partial class CourseDetailViewModel : ObservableObject, IQueryAttributable 
+	{ 
+		private readonly ICourseRepository _repo; 
+		private readonly IAssessmentRepository _assessmentRepo; 
+		public CourseDetailViewModel(ICourseRepository repo, IAssessmentRepository assessmentRepo) 
+		{ 
+			_repo = repo; 
+			_assessmentRepo = assessmentRepo; 
+		} 
+		[ObservableProperty] 
+		private int courseId; 
 
-        public CourseDetailViewModel(ICourseRepository repo)
-        {
-            _repo = repo;
+		[ObservableProperty] 
+		private int termId; 
 
-            StartDate = DateTime.Today;
-            EndDate = DateTime.Today;
-        }
+		[ObservableProperty] 
+		private string title; 
 
-        // Properties
-        [ObservableProperty]
-        private int courseId;
+		[ObservableProperty] 
+		private DateTime startDate; 
 
-        [ObservableProperty]
-        private int termId;
+		[ObservableProperty] 
+		private DateTime endDate;
 
-        [ObservableProperty]
-        private string title;
+		[ObservableProperty] 
+		private string status; 
 
-        [ObservableProperty]
-        private DateTime startDate;
+		[ObservableProperty]
+		private string instructorName;
+		
+		[ObservableProperty] 
+		private string instructorPhone; 
 
-        [ObservableProperty]
-        private DateTime endDate;
+		[ObservableProperty] 
+		private string instructorEmail; 
 
-        [ObservableProperty]
-        private string status;
+		[ObservableProperty] 
+		private string notes; 
 
-        [ObservableProperty]
-        private string instructorName;
+		[ObservableProperty] 
+		private List<Assessment> assessments; 
 
-        [ObservableProperty]
-        private string instructorPhone;
+		[ObservableProperty]
+		private Assessment selectedAssessment;
 
-        [ObservableProperty]
-        private string instructorEmail;
-
-        [ObservableProperty]
-        private string notes;
-
-        public bool IsEditing => CourseId != 0;
-
-		partial void OnCourseIdChanged(int value)
+		[RelayCommand]
+		private async Task SelectAssessmentAsync(Assessment assessment)
 		{
-			OnPropertyChanged(nameof(IsEditing));
+			if (assessment == null) return;
+
+			await Shell.Current.GoToAsync(
+				$"{nameof(AssessmentDetailPage)}?assessmentId={assessment.AssessmentId}");
 		}
 
-
-		public List<string> StatusOptions { get; } = new()
-        {
-	        "In Progress",
-	        "Completed",
-	        "Dropped",
-	        "Plan to Take"
-        };
-
-
-
-		// COMMANDS
-		[RelayCommand]
-        private async Task SaveAsync()
-        {
-            var course = new Course
-            {
-                CourseId = CourseId,
-                TermId = TermId,
-                Title = Title,
-                StartDate = StartDate,
-                EndDate = EndDate,
-                Status = Status,
-                InstructorName = InstructorName,
-                InstructorPhone = InstructorPhone,
-                InstructorEmail = InstructorEmail,
-                Notes = Notes
-            };
-            await _repo.SaveCourseAsync(course);
-            await Shell.Current.GoToAsync("..");
-        }
-
-		[RelayCommand]
-		private async Task DeleteAsync()
+		partial void OnSelectedAssessmentChanged(Assessment value)
 		{
-			if (CourseId == 0)
-				return;
-
-			var confirm = await Shell.Current.DisplayAlertAsync(
-				"Delete Course",
-				"Are you sure you want to delete this course?",
-				"Delete",
-				"Cancel");
-
-			if (!confirm)
-				return;
-
-			var rowsDeleted = await _repo.DeleteCourseAsync(CourseId);
-
-			if (rowsDeleted == 0)
+			if (value != null)
 			{
-				await Shell.Current.DisplayAlertAsync(
-					"Error",
-					"Delete failed.",
-					"OK");
-				return;
+				SelectAssessmentCommand.Execute(value);
+				SelectedAssessment = null;
 			}
-
-			await Shell.Current.GoToAsync("..");
 		}
 
-		/*
-		[RelayCommand]
-		private async Task AddAssessmentAsync()
+
+
+		[RelayCommand] 
+		private async Task EditCourseAsync() 
 		{
-			if (CourseId == 0)
-				return;
+			await Shell.Current.GoToAsync($"{nameof(CourseEditPage)}?courseId={CourseId}");
+		} 
 
-			await Shell.Current.GoToAsync($"{nameof(AssessmentDetailPage)}?courseId={CourseId}");
+		[RelayCommand] 
+		private async Task AddAssessmentAsync() 
+		{
+			await Shell.Current.GoToAsync($"{nameof(AssessmentEditPage)}?courseId={CourseId}");
+
 		}
-        */
 
-		// NAVIGATION
+		public void ApplyQueryAttributes(IDictionary<string, object> query) 
+		{ 
+			_ = LoadAsync(query); 
+		} 
+		
+		private async Task LoadAsync(IDictionary<string, object> query) 
+		{ 
+			if (query.TryGetValue("courseId", out var cId)) 
+			{ 
+				CourseId = Convert.ToInt32(cId); 
+				var course = await _repo.GetCourseAsync(CourseId); 
+				
+				if (course != null) 
+				{ 
+					Title = course.Title; 
+					StartDate = course.StartDate; 
+					EndDate = course.EndDate; 
+					Status = course.Status; 
+					InstructorName = course.InstructorName; 
+					InstructorPhone = course.InstructorPhone; 
+					InstructorEmail = course.InstructorEmail; 
+					Notes = course.Notes; 
+				} 
+				Assessments = await _assessmentRepo.GetAssessmentsForCourseAsync(CourseId); 
+			} 
+		}
 
-		public void ApplyQueryAttributes(IDictionary<string, object> query)
-        {
-            _ = LoadAsync(query);
-        }
-
-        private async Task LoadAsync(IDictionary<string, object> query)
-        {
-            if (query.TryGetValue("termId", out var termId))
-            {
-                TermId = Convert.ToInt32(termId);
-            }
-
-            if (query.TryGetValue("courseId", out var courseId))
-            {
-                CourseId = Convert.ToInt32(courseId);
-
-                var course = await _repo.GetCourseAsync(CourseId);
-
-                if (course != null)
-                {
-                    Title = course.Title;
-                    StartDate = course.StartDate;
-                    EndDate = course.EndDate;
-                    Status = course.Status;
-                    InstructorName = course.InstructorName;
-                    InstructorPhone = course.InstructorPhone;
-                    InstructorEmail = course.InstructorEmail;
-                    Notes = course.Notes;
-                }
-            }
-        }
-    }
+		public async Task RefreshAssessmentsAsync() 
+		{ 
+			if (CourseId != 0) 
+				Assessments = await _assessmentRepo.GetAssessmentsForCourseAsync(CourseId); 
+		}
+	}
 }

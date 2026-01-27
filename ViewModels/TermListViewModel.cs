@@ -1,16 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Windows.Input;
+﻿using CommunityToolkit.Mvvm.Input;
 using Microsoft.Maui.Controls;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.Models;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.Repositories;
-using System.Text;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.Views;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Text;
+using System.Windows.Input;
 
 namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 {
-    public class TermListViewModel : ViewModelBase
+    public partial class TermListViewModel : ViewModelBase
     {
         private readonly ITermRepository _repo;
 
@@ -31,21 +32,33 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
             {
                 if (SetProperty(ref _selectedTerm, value) && value != null)
                 {
-                    OnSelectedTerm(value);
-                }
-            }
+					SelectTermCommand.Execute(value);
+					SelectedTerm = null;
+				}
+			}
         }
-
-        public ICommand AddTermCommand { get; }
-
-        public TermListViewModel(ITermRepository repo)
+		public TermListViewModel(ITermRepository repo)
         {
             _repo = repo;
 
-            AddTermCommand = new Command(OnAddTerm);
         }
 
-        public async Task RefreshAsync() 
+		[RelayCommand]
+		private async Task AddTermAsync()
+		{
+			await Shell.Current.GoToAsync(nameof(AddTermPage));
+		}
+
+		[RelayCommand]
+		private async Task SelectTermAsync(Term term)
+		{
+			if (term == null) return;
+
+			await Shell.Current.GoToAsync(
+				$"{nameof(TermDetailPage)}?termId={term.TermID}");
+		}
+
+		public async Task RefreshAsync() 
         { 
             Terms.Clear(); 
 
@@ -53,16 +66,6 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
             foreach (var term in terms) Terms.Add(term); 
 
             HasNoTerms = Terms.Count == 0; 
-        }
-
-        private async void OnAddTerm() 
-        {
-            await Shell.Current.GoToAsync(nameof(TermDetailPage)); 
-        }
-
-        private async void OnSelectedTerm(Term term) 
-        { 
-            await Shell.Current.GoToAsync($"{nameof(TermDetailPage)}?termId={term.TermID}"); 
         }
     }
 }

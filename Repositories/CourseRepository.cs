@@ -31,17 +31,20 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.Repositories
                 .FirstOrDefaultAsync();
         }
 
-        public Task<int> SaveCourseAsync(Course course)
+        public async Task<int> SaveCourseAsync(Course course)
         {
             if (course.CourseId != 0)
             {
-                return _database.Connection.UpdateAsync(course);
-            }
+				await _database.Connection.UpdateAsync(course);
+				return course.CourseId;
+			}
             else
             {
-                return _database.Connection.InsertAsync(course);
-            }
-        }
+				var id = await _database.Connection.InsertAsync(course);
+				return id;
+
+			}
+		}
 
 		public Task<int> DeleteCourseAsync(int courseId)
 		{

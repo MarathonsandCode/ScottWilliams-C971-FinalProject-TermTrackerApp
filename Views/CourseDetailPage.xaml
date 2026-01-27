@@ -6,60 +6,67 @@
              xmlns:converters="clr-namespace:ScottWilliams_C971_FinalProject_TermTrackerApp.Converters"
              Title="Course Details">
 
-
-    <ContentPage.Resources>
-        <ResourceDictionary>
-            <converters:InverseBoolConverter x:Key="InverseBoolConverter" />
-        </ResourceDictionary>
-    </ContentPage.Resources>
-
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Edit"
+                     Command="{Binding EditCourseCommand}" />
+    </ContentPage.ToolbarItems>
 
     <ScrollView>
         <VerticalStackLayout Padding="20"
                              Spacing="16">
 
+            <Label Text="{Binding Title}"
+                   FontSize="24"
+                   FontAttributes="Bold"/>
 
-            <Entry Placeholder="Course Title"
-                   Text="{Binding Title}" /> 
+            <Border Padding="10">
+                <VerticalStackLayout>
+                    <Label Text="{Binding StartDate, StringFormat='Start Date: {0:d}'}" />
+                    <Label Text="{Binding EndDate, StringFormat='End Date: {0:d}'}" />
+                    <Label Text="{Binding Status}" />
+                </VerticalStackLayout>
+            </Border>
 
-            <VerticalStackLayout>
-                <Label Text="Start Date" />
-                <DatePicker Date="{Binding StartDate}" />
-            </VerticalStackLayout>
+            <Label Text="Instructor"
+                   FontAttributes="Bold"
+                   FontSize="18" />
 
-            <VerticalStackLayout>
-                <Label Text="End Date" />
-                <DatePicker Date="{Binding EndDate}" />
-            </VerticalStackLayout>
+            <Border Padding="10">
+                <VerticalStackLayout>
+                    <Label Text="{Binding InstructorName}" />
+                    <Label Text="{Binding InstructorPhone}" />
+                    <Label Text="{Binding InstructorEmail}" />
+                </VerticalStackLayout>
+            </Border>
 
-            <Picker Title="Status"
-                    ItemsSource="{Binding StatusOptions}"
-                    SelectedItem="{Binding Status}" />
+            <Label Text="Notes"
+                   FontAttributes="Bold"
+                   FontSize="18" />
+            <Label Text="{Binding Notes}" />
 
-            <Entry Placeholder="Instructor Name"
-                   Text="{Binding InstructorName}" />
-
-            <Entry Placeholder="Instructor Phone"
-                   Text="{Binding InstructorPhone}" />
-
-            <Entry Placeholder="Instructor Email"
-                   Text="{Binding InstructorEmail}" />
-
-            <Editor Placeholder="Notes"
-                    AutoSize="TextChanges"
-                    Text="{Binding Notes}" />
-
-            <Button Text="Save Course"
-                    Command="{Binding SaveCommand}" />
-
-            <Button Text="Delete Course"
-                    Command="{Binding DeleteCommand}"
-                    IsVisible="{Binding IsEditing}" />
-<!--
             <Button Text="Add Assessment"
-                    Command="{Binding AddAssessmentCommand}"
-                    IsVisible="{Binding IsEditing}" />
--->
+                    Command="{Binding AddAssessmentCommand}" />
+
+            <CollectionView ItemsSource="{Binding Assessments}"
+                            SelectionMode="Single"
+                            SelectedItem="{Binding SelectedAssessment}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Padding="10"
+                                Margin="0,5">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding Title}"
+                                       FontAttributes="Bold" />
+                                <Label Text="{Binding Type}" />
+                                <Label Text="{Binding DueDate, StringFormat='Due: {0:d}'}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
         </VerticalStackLayout>
     </ScrollView>
+    
+    
 </ContentPage>

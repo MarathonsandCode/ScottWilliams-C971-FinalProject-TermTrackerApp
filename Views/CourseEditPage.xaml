@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ScottWilliams_C971_FinalProject_TermTrackerApp.Views.CourseEditPage"
+             xmlns:viewmodels="clr-namespace:ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels"
+             xmlns:converters="clr-namespace:ScottWilliams_C971_FinalProject_TermTrackerApp.Converters"
+             Title="Add Course">
+
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:InverseBoolConverter x:Key="InverseBoolConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20"
+                             Spacing="16">
+
+
+            <Entry Placeholder="Course Title"
+                   Text="{Binding Title}" /> 
+
+            <VerticalStackLayout>
+                <Label Text="Start Date" />
+                <DatePicker Date="{Binding StartDate, Mode=TwoWay}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout>
+                <Label Text="End Date" />
+                <DatePicker Date="{Binding EndDate, Mode=TwoWay}" />
+            </VerticalStackLayout>
+
+            <Picker Title="Status"
+                    ItemsSource="{Binding StatusOptions}"
+                    SelectedItem="{Binding Status}" />
+
+            <Entry Placeholder="Instructor Name"
+                   Text="{Binding InstructorName}" />
+
+            <Entry Placeholder="Instructor Phone"
+                   Text="{Binding InstructorPhone}" />
+
+            <Entry Placeholder="Instructor Email"
+                   Text="{Binding InstructorEmail}" />
+
+            <Editor Placeholder="Notes"
+                    AutoSize="TextChanges"
+                    Text="{Binding Notes}" />
+
+            <Button Text="Save Course"
+                    Command="{Binding SaveCommand}" />
+
+            <Button Text="Delete Course"
+                    Command="{Binding DeleteCommand}"
+                    IsVisible="{Binding IsEditing}" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

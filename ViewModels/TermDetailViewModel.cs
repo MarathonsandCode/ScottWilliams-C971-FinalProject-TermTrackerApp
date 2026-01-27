@@ -61,6 +61,14 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 
 		// Commands
 
+		[RelayCommand]
+		private async Task EditTermAsync()
+		{
+
+			await Shell.Current.GoToAsync($"{nameof(AddTermPage)}?termId={TermId}");
+		}
+
+
 
 		[RelayCommand]
 		private async Task SaveAsync()
@@ -83,14 +91,11 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 			if (TermId != 0)
 				await _repo.DeleteAsync(TermId);
 
-			await Shell.Current.GoToAsync("..");
+			await Shell.Current.GoToAsync($"//{nameof(TermListPage)}");
 		}
 
-		[RelayCommand]
-		private async Task AddCourseAsync()
-		{
-			await Shell.Current.GoToAsync($"{nameof(CourseDetailPage)}?termId={TermId}");
-		}
+
+
 
 		[RelayCommand]
 		private async Task SelectCourseAsync(Course course)
@@ -101,8 +106,15 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 			await Shell.Current.GoToAsync($"{nameof(CourseDetailPage)}?courseId={course.CourseId}");
 		}
 
+		[RelayCommand] 
+		private async Task AddCourseAsync() 
+		{ 
+			await Shell.Current.GoToAsync($"{nameof(CourseEditPage)}?termId={TermId}"); 
+		}
 
-		// Navigation Loader
+
+
+		// Navigation
 
 		public void ApplyQueryAttributes(IDictionary<string, object> query)
 		{
@@ -111,7 +123,7 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 
 		private async Task LoadAsync(IDictionary<string, object> query)
 		{
-			if (query.TryGetValue("termId", out var termId))
+			if (query.TryGetValue("termId", out var termId) && TermId == 0)
 			{
 				TermId = Convert.ToInt32(termId);
 
@@ -123,8 +135,17 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 					EndDate = term.EndDate;
 				}
 
+				await LoadCoursesAsync();
+			}
+		}
+
+		public async Task LoadCoursesAsync()
+		{
+			if (TermId != 0)
+			{
 				Courses = await _courseRepo.GetCoursesForTermAsync(TermId);
 			}
 		}
+
 	}
 }

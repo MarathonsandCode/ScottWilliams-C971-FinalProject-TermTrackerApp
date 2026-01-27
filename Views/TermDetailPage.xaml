@@ -1,58 +1,71 @@
 <?xml version="1.0" encoding="utf-8" ?>
+
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewmodels="clr-namespace:ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels"
-             xmlns:converters="clr-namespace:ScottWilliams_C971_FinalProject_TermTrackerApp.Converters"
              x:Class="ScottWilliams_C971_FinalProject_TermTrackerApp.Views.TermDetailPage"
              Title="Term Details">
 
-
-    <ContentPage.Resources>
-        <ResourceDictionary>
-            <converters:InverseBoolConverter x:Key="InverseBoolConverter" />
-        </ResourceDictionary>
-    </ContentPage.Resources>
+ 
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Edit"
+                     Command="{Binding EditTermCommand}"
+                     Order="Primary" />
+    </ContentPage.ToolbarItems>
+    
 
     <ScrollView>
         <VerticalStackLayout Padding="20"
                              Spacing="16">
 
-            <Entry Placeholder="Term Title"
-                   Text="{Binding Title}" />
-            
-            <VerticalStackLayout>
-                <Label Text="Start Date" />
-                <DatePicker Date="{Binding StartDate}" />
-            </VerticalStackLayout>
 
-            <VerticalStackLayout>
-                <Label Text="End Date" />
-                <DatePicker Date="{Binding EndDate}" />
-            </VerticalStackLayout>
+            <Grid RowDefinitions="Auto"
+                  ColumnDefinitions="*, Auto">
 
-            <Button Text="Save Term"
-                    Command="{Binding SaveCommand}" />
-            <Button Text="Delete Term"
-                    Command="{Binding DeleteCommand}"
-                    IsVisible="{Binding IsEditing}" />
+                <Label Grid.Column="0"
+                       Text="{Binding Title}"
+                       FontSize="24"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center" />
 
-            <Label Text="Courses"
-                   FontAttributes="Bold"
-                   FontSize="18"
-                   Margin="0,20,0,0" />
-            
-            <Button Text="Add Course"
-                    Command="{Binding AddCourseCommand}" />
-            
+
+            </Grid>
+
+            <Border Padding="10"
+                    BackgroundColor="#f0f0f0">
+
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding StartDate, StringFormat='Start Date: {0:d}'}" />
+                    <Label Text="{Binding EndDate, StringFormat='End Date: {0:d}'}" />
+                </VerticalStackLayout>
+            </Border>
+
+
+            <Grid RowDefinitions="Auto"
+                  ColumnDefinitions="*, Auto"
+                  Margin="0,20,0,0">
+                <Label Grid.Column="0"
+                       Text="Courses"
+                       FontSize="18"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center" />
+
+                <Button Grid.Column="1"
+                        Text="Add Course"
+                        Command="{Binding AddCourseCommand}"
+                        FontSize="14"
+                        Padding="6" />
+            </Grid>
+
+
             <CollectionView ItemsSource="{Binding Courses}"
                             SelectionMode="Single"
                             SelectedItem="{Binding SelectedCourse, Mode=TwoWay}">
-                
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
-
                         <Border Padding="10"
-                                Margin="0,5">
+                                Margin="0,5"
+                                BackgroundColor="#f8f8f8">
 
                             <VerticalStackLayout>
                                 <Label Text="{Binding Title}"
@@ -61,12 +74,11 @@
                                 <Label Text="{Binding EndDate, StringFormat='End: {0:d}'}" />
                                 <Label Text="{Binding Status}" />
                             </VerticalStackLayout>
-                            
                         </Border>
-                        
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
+
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

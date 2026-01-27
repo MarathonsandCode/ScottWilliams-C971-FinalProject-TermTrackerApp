@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ScottWilliams_C971_FinalProject_TermTrackerApp.Views.AssessmentEditPage"
+             xmlns:viewmodels="clr-namespace:ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels"
+             Title="Edit Assessment">
+
+    <ScrollView>
+
+        <VerticalStackLayout Padding="20"
+                             Spacing="16">
+
+            <Entry Placeholder="Assessment Title"
+                   Text="{Binding Title}" />
+
+            <Picker Title="Assessment Type"
+                    ItemsSource="{Binding AssessmentTypes}"
+                    SelectedItem="{Binding Type}" />
+
+            <VerticalStackLayout>
+                <Label Text="Due Date" />
+                <DatePicker Date="{Binding DueDate}" />
+            </VerticalStackLayout>
+
+            <HorizontalStackLayout Spacing="10">
+                <Label Text="Enable Due Date Notification"
+                       VerticalOptions="Center" />
+                <Switch IsToggled="{Binding NotificationsEnabled}" />
+            </HorizontalStackLayout>
+
+            <Button Text="Save Assessment"
+                    Command="{Binding SaveCommand}" />
+
+            <Button Text="Delete Assessment"
+                    Command="{Binding DeleteCommand}"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
