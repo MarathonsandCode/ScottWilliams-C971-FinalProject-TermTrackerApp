@@ -20,7 +20,7 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 
 
 			StartDate = DateTime.Today;
-			EndDate = DateTime.Today.AddMonths(6);
+			EndDate = StartDate.AddMonths(6);
 		}
 
 		[ObservableProperty]

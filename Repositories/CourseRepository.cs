@@ -19,7 +19,7 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.Repositories
         {
             return _database.Connection.
                 Table<Course>()
-                .Where(c => c.TermId == termId)
+                .Where(c => c.CourseTermId == termId)
                 .ToListAsync();
         }
 
@@ -31,7 +31,12 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.Repositories
                 .FirstOrDefaultAsync();
         }
 
-        public async Task<int> SaveCourseAsync(Course course)
+		public Task<List<Course>> GetAllCoursesAsync()
+		{
+			return _database.Connection.Table<Course>().ToListAsync();
+		}
+
+		public async Task<int> SaveCourseAsync(Course course)
         {
             if (course.CourseId != 0)
             {

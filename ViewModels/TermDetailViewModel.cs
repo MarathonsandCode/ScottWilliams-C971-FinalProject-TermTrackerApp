@@ -38,6 +38,8 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 		private DateTime endDate;
 
 		public bool IsEditing => TermId != 0;
+		public bool CanAddCourse => Courses?.Count < 6;
+
 
 
 		// Course List
@@ -103,7 +105,8 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 			if (course == null)
 				return;
 
-			await Shell.Current.GoToAsync($"{nameof(CourseDetailPage)}?courseId={course.CourseId}");
+			await Shell.Current.GoToAsync($"{nameof(CourseDetailPage)}?courseId={course.CourseId}&termId={TermId}");
+
 		}
 
 		[RelayCommand] 
@@ -123,7 +126,7 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 
 		private async Task LoadAsync(IDictionary<string, object> query)
 		{
-			if (query.TryGetValue("termId", out var termId) && TermId == 0)
+			if (query.TryGetValue("termId", out var termId))
 			{
 				TermId = Convert.ToInt32(termId);
 
@@ -144,6 +147,7 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 			if (TermId != 0)
 			{
 				Courses = await _courseRepo.GetCoursesForTermAsync(TermId);
+				OnPropertyChanged(nameof(CanAddCourse));
 			}
 		}
 

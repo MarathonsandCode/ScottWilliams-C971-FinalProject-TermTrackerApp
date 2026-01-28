@@ -1,9 +1,9 @@
 ﻿using Microsoft.Extensions.Logging;
+using Plugin.LocalNotification;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.Repositories;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.Services;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.Views;
-using Plugin.LocalNotification;
 
 namespace ScottWilliams_C971_FinalProject_TermTrackerApp
 {
@@ -14,6 +14,7 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
+				.UseLocalNotification()
                 .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -21,14 +22,12 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp
                 });
 
 
-			// Notification Plugin
-			builder.UseLocalNotification();
-
 			// Services 
 			builder.Services.AddSingleton<AppDatabase>();
+			builder.Services.AddSingleton<IAppNotificationService, AppNotificationService>();
 
-            // Repositories 
-            builder.Services.AddSingleton<ITermRepository, TermRepository>();
+			// Repositories 
+			builder.Services.AddSingleton<ITermRepository, TermRepository>();
             builder.Services.AddSingleton<ICourseRepository, CourseRepository>();
 			builder.Services.AddSingleton<IAssessmentRepository, AssessmentRepository>();
 

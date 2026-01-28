@@ -1,8 +1,10 @@
 ﻿
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Plugin.LocalNotification;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.Models;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.Repositories;
+using ScottWilliams_C971_FinalProject_TermTrackerApp.Services;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.Views;
 
 
@@ -12,17 +14,19 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
     public partial class CourseEditViewModel : ObservableObject, IQueryAttributable
     {
         private readonly ICourseRepository _repo;
+		private readonly IAppNotificationService _appNotificationService;
 
 
-		public CourseEditViewModel(ICourseRepository repo, IAssessmentRepository assessmentRepo)
+		public CourseEditViewModel(ICourseRepository repo, IAssessmentRepository assessmentRepo, IAppNotificationService appNotificationService)
         {
             _repo = repo;
+			_appNotificationService = appNotificationService;
 
 			if (StartDate == default)
 				StartDate = DateTime.Today;
 
 			if (EndDate == default)
-				EndDate = DateTime.Today;
+				EndDate = DateTime.Today.AddMonths(1);
 
 		}
 
@@ -31,7 +35,7 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
         private int courseId;
 
         [ObservableProperty]
-        private int termId;
+        private int courseTermId;
 
         [ObservableProperty]
         private string title;
@@ -57,6 +61,12 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
         [ObservableProperty]
         private string notes;
 
+		[ObservableProperty]
+		private bool notifyOnStart;
+
+		[ObservableProperty]
+		private bool notifyOnEnd;
+
 
 
 
@@ -79,21 +89,43 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 		[RelayCommand]
         private async Task SaveAsync()
         {
-            var course = new Course
-            {
-                CourseId = CourseId,
-                TermId = TermId,
-                Title = Title,
-                StartDate = StartDate,
-                EndDate = EndDate,
-                Status = Status,
-                InstructorName = InstructorName,
-                InstructorPhone = InstructorPhone,
-                InstructorEmail = InstructorEmail,
-                Notes = Notes
-            };
-            CourseId = await _repo.SaveCourseAsync(course);
+			// Validation 
+			if (string.IsNullOrWhiteSpace(InstructorName))
+			{
+				await Shell.Current.DisplayAlertAsync("Validation Error", "Instructor name is required.", "OK");
+				return;
+			}
 
+			if (string.IsNullOrWhiteSpace(InstructorPhone))
+			{
+				await Shell.Current.DisplayAlertAsync("Validation Error", "Instructor phone is required.", "OK");
+				return;
+			}
+
+			if (string.IsNullOrWhiteSpace(InstructorEmail) || !InstructorEmail.Contains("@"))
+			{
+				await Shell.Current.DisplayAlertAsync("Validation Error", "A valid instructor email is required.", "OK");
+				return;
+			}
+
+			var course = new Course
+			{
+				CourseId = CourseId,
+				CourseTermId = CourseTermId,
+				Title = Title,
+				StartDate = StartDate,
+				EndDate = EndDate,
+				Status = Status,
+				InstructorName = InstructorName,
+				InstructorPhone = InstructorPhone,
+				InstructorEmail = InstructorEmail,
+				Notes = Notes,
+				NotifyOnStart = NotifyOnStart, 
+				NotifyOnEnd = NotifyOnEnd
+			};
+			CourseId = await _repo.SaveCourseAsync(course);
+			course.CourseId = CourseId;
+			await _appNotificationService.ScheduleCourseNotificationsAsync(course);
 			await Shell.Current.GoToAsync("..");
         }
 
@@ -113,6 +145,9 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 				return;
 
 			var rowsDeleted = await _repo.DeleteCourseAsync(CourseId);
+			await _appNotificationService.CancelCourseNotificationsAsync(CourseId);
+
+
 
 			if (rowsDeleted == 0)
 			{
@@ -149,7 +184,9 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
                     Title = course.Title;
                     StartDate = course.StartDate;
                     EndDate = course.EndDate;
-                    Status = course.Status;
+					NotifyOnStart = course.NotifyOnStart;
+					NotifyOnEnd = course.NotifyOnEnd;
+					Status = course.Status;
                     InstructorName = course.InstructorName;
                     InstructorPhone = course.InstructorPhone;
                     InstructorEmail = course.InstructorEmail;
@@ -158,7 +195,7 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 			}
 
             if (query.TryGetValue("termId", out var tId))
-                TermId = Convert.ToInt32(tId);
+                CourseTermId = Convert.ToInt32(tId);
         }
     }
 }

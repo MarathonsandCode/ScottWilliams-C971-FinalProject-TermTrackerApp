@@ -1,3 +1,4 @@
+using Plugin.LocalNotification;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels;
 
 namespace ScottWilliams_C971_FinalProject_TermTrackerApp.Views;

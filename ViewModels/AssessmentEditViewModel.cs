@@ -3,10 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Plugin.LocalNotification;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.Models;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.Repositories;
-using ScottWilliams_C971_FinalProject_TermTrackerApp.Views;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using ScottWilliams_C971_FinalProject_TermTrackerApp.Services;
 
 
 
@@ -15,10 +12,14 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
     public partial class AssessmentEditViewModel : ObservableObject, IQueryAttributable
 	{
         private readonly IAssessmentRepository _repo;
-        public AssessmentEditViewModel(IAssessmentRepository repo)
+		private readonly IAppNotificationService _appNotificationService;
+		public AssessmentEditViewModel(IAssessmentRepository repo, IAppNotificationService appNotificationService)
         {
             _repo = repo;
-            DueDate = DateTime.Today;
+            _appNotificationService = appNotificationService;
+
+			StartDate = DateTime.Now;
+
         }
         // Properties
         [ObservableProperty]
@@ -36,10 +37,19 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
         [ObservableProperty]
         private DateTime dueDate;
 
-        [ObservableProperty]
-        private bool notificationsEnabled;
+		[ObservableProperty]
+		private DateTime startDate;
 
-        public bool IsEditing => AssessmentId != 0;
+		[ObservableProperty]
+		private bool notifyOnEnd;
+
+		[ObservableProperty]
+		private bool notifyOnStart;
+
+		[ObservableProperty]
+		private DateTime courseEndDate;
+
+		public bool IsEditing => AssessmentId != 0;
 
         partial void OnAssessmentIdChanged(int value)
         {
@@ -52,8 +62,9 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
             "Performance"
         };
 
-        //Commands
-        [RelayCommand]
+
+		//Commands
+		[RelayCommand]
         private async Task SaveAsync()
         {
             var existing = await _repo.GetAssessmentsForCourseAsync(CourseId);
@@ -73,34 +84,15 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
                 Title = Title,
                 Type = Type,
                 DueDate = DueDate,
-                NotificationsEnabled = NotificationsEnabled
-            };
+                StartDate = StartDate,
+				NotifyOnEnd = NotifyOnEnd,
+				NotifyOnStart = NotifyOnStart
+			};
 
             AssessmentId = await _repo.SaveAssessmentAsync(assessment);
-
-            if(NotificationsEnabled)
-            {
-                var request = new NotificationRequest
-                {
-                    NotificationId = AssessmentId,
-                    Title = $"{Type} Assessment Due",
-                    Description = $"{Title} is due today.",
-                    Schedule =
-                    {
-                        NotifyTime = DueDate
-                    }
-                };
-
-                await LocalNotificationCenter.Current.Show(request);
-			}
-            else
-            {
-                LocalNotificationCenter.Current.Cancel(AssessmentId);
-            }
-
-
-
-            await Shell.Current.GoToAsync("..");
+			assessment.AssessmentId = AssessmentId;
+			await _appNotificationService.ScheduleAssessmentNotificationsAsync(assessment);
+			await Shell.Current.Navigation.PopAsync();
 		}
 
         [RelayCommand]
@@ -128,8 +120,8 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
                     "OK");
                 return;
             }
+			await _appNotificationService.CancelAssessmentNotificationsAsync(AssessmentId);
 
-			LocalNotificationCenter.Current.Cancel(AssessmentId);
 			await Shell.Current.Navigation.PopAsync();
 			await Shell.Current.Navigation.PopAsync();
 			//await Shell.Current.GoToAsync($"{nameof(CourseDetailPage)}?courseId={CourseId}");
@@ -149,7 +141,19 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
             {
                 CourseId = Convert.ToInt32(cId);
             }
-            if (query.TryGetValue("assessmentId", out var aId))
+
+			if (query.TryGetValue("courseEnd", out var ce))
+            {
+				CourseEndDate = DateTime.Parse(ce.ToString());
+
+                if (AssessmentId == 0)
+                {
+                    DueDate = CourseEndDate;
+                }
+
+            }
+
+			if (query.TryGetValue("assessmentId", out var aId))
             {
                 AssessmentId = Convert.ToInt32(aId);
                 var assessment = await _repo.GetAssessmentAsync(AssessmentId);
@@ -157,10 +161,13 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
                 {
                     Title = assessment.Title;
                     Type = assessment.Type;
+                    StartDate = assessment.StartDate;
                     DueDate = assessment.DueDate;
-                    NotificationsEnabled = assessment.NotificationsEnabled;
-                }
-            }
+					NotifyOnEnd = assessment.NotifyOnEnd;
+                    NotifyOnStart = assessment.NotifyOnStart;
+
+				}
+			}
         }
 	}
 }

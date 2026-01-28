@@ -29,7 +29,12 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.Repositories
                 .FirstOrDefaultAsync();
 		}
 
-        public async Task<int> SaveAssessmentAsync(Assessment assessment)
+		public Task<List<Assessment>> GetAllAssessmentsAsync()
+		{
+			return _database.Connection.Table<Assessment>().ToListAsync();
+		}
+
+		public async Task<int> SaveAssessmentAsync(Assessment assessment)
         {
             if (assessment.AssessmentId != 0)
             {

@@ -31,6 +31,20 @@
                 <Label Text="End Date" />
                 <DatePicker Date="{Binding EndDate, Mode=TwoWay}" />
             </VerticalStackLayout>
+            <HorizontalStackLayout Spacing="20" HorizontalOptions="Center">
+                
+                <HorizontalStackLayout Spacing="10">
+                    <Label Text="Notify on Start"
+                           VerticalOptions="Center" />
+                    <Switch IsToggled="{Binding NotifyOnStart}" />
+                </HorizontalStackLayout>
+
+                <HorizontalStackLayout Spacing="10">
+                    <Label Text="Notify on End"
+                           VerticalOptions="Center" />
+                    <Switch IsToggled="{Binding NotifyOnEnd}" />
+                </HorizontalStackLayout>
+            </HorizontalStackLayout>
 
             <Picker Title="Status"
                     ItemsSource="{Binding StatusOptions}"

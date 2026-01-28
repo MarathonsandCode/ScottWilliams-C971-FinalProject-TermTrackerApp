@@ -17,12 +17,18 @@
                    FontAttributes="Bold" />
             <Label Text="{Binding Type}"
                    FontSize="18" />
+            <Label Text="{Binding StartDate, StringFormat='Due: {0:D}'}"
+                   FontSize="16" />
             <Label Text="{Binding DueDate, StringFormat='Due: {0:D}'}"
                    FontSize="16" />
+            
             <Label Text="Notifications"
                    FontAttributes="Bold"
                    FontSize="18" />
-            <Label Text="{Binding NotificationStatus}" />
+
+            <Label Text="{Binding NotifyOnStart, StringFormat='Start Date Alert On: {0}'}" />
+            <Label Text="{Binding NotifyOnEnd, StringFormat='Due Date Alert On: {0}'}" />
+            
         </VerticalStackLayout>
     </ScrollView>
 

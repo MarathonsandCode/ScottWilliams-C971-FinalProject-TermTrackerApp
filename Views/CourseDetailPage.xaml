@@ -39,10 +39,25 @@
                 </VerticalStackLayout>
             </Border>
 
+            <Label Text="Notifications"
+                   FontAttributes="Bold"
+                   FontSize="18" />
+
+            <Border Padding="10">
+                <VerticalStackLayout>
+                    <Label Text="{Binding NotifyOnStart, StringFormat='Start Alert: {0}'}" />
+                    <Label Text="{Binding NotifyOnEnd, StringFormat='End Alert: {0}'}" />
+                </VerticalStackLayout>
+            </Border>
+
             <Label Text="Notes"
                    FontAttributes="Bold"
                    FontSize="18" />
             <Label Text="{Binding Notes}" />
+            
+            <Button Text="Share Notes"
+                    Command="{Binding ShareNotesCommand}" />
+
 
             <Button Text="Add Assessment"
                     Command="{Binding AddAssessmentCommand}" />

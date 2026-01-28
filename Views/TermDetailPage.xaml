@@ -53,6 +53,7 @@
                 <Button Grid.Column="1"
                         Text="Add Course"
                         Command="{Binding AddCourseCommand}"
+                        IsVisible="{Binding CanAddCourse}"
                         FontSize="14"
                         Padding="6" />
             </Grid>

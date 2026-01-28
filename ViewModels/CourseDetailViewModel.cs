@@ -1,7 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Plugin.LocalNotification;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.Models;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.Repositories;
+using ScottWilliams_C971_FinalProject_TermTrackerApp.Services;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.Views;
 using System;
 using System.Collections.Generic;
@@ -12,17 +14,19 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 	public partial class CourseDetailViewModel : ObservableObject, IQueryAttributable 
 	{ 
 		private readonly ICourseRepository _repo; 
-		private readonly IAssessmentRepository _assessmentRepo; 
-		public CourseDetailViewModel(ICourseRepository repo, IAssessmentRepository assessmentRepo) 
+		private readonly IAssessmentRepository _assessmentRepo;
+		private readonly IAppNotificationService _appNotificationService;
+		public CourseDetailViewModel(ICourseRepository repo, IAssessmentRepository assessmentRepo, IAppNotificationService appNotificationService) 
 		{ 
 			_repo = repo; 
-			_assessmentRepo = assessmentRepo; 
+			_assessmentRepo = assessmentRepo;
+			_appNotificationService = appNotificationService;
 		} 
 		[ObservableProperty] 
 		private int courseId; 
 
 		[ObservableProperty] 
-		private int termId; 
+		private int courseTermId; 
 
 		[ObservableProperty] 
 		private string title; 
@@ -46,7 +50,13 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 		private string instructorEmail; 
 
 		[ObservableProperty] 
-		private string notes; 
+		private string notes;
+
+		[ObservableProperty]
+		private bool notifyOnStart;
+
+		[ObservableProperty]
+		private bool notifyOnEnd;
 
 		[ObservableProperty] 
 		private List<Assessment> assessments; 
@@ -72,18 +82,33 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 			}
 		}
 
+		[RelayCommand]
+		private async Task ShareNotesAsync()
+		{
+			if (string.IsNullOrWhiteSpace(Notes))
+			{
+				await Shell.Current.DisplayAlertAsync("No Notes", "There are no notes to share.", "OK");
+				return;
+			}
+
+			await Share.Default.RequestAsync(new ShareTextRequest
+			{
+				Text = Notes,
+				Title = "Share Course Notes"
+			});
+		}
 
 
 		[RelayCommand] 
 		private async Task EditCourseAsync() 
 		{
-			await Shell.Current.GoToAsync($"{nameof(CourseEditPage)}?courseId={CourseId}");
-		} 
+			await Shell.Current.GoToAsync($"{nameof(CourseEditPage)}?courseId={CourseId}&termId={CourseTermId}");
+		}
 
 		[RelayCommand] 
 		private async Task AddAssessmentAsync() 
 		{
-			await Shell.Current.GoToAsync($"{nameof(AssessmentEditPage)}?courseId={CourseId}");
+			await Shell.Current.GoToAsync($"{nameof(AssessmentEditPage)}?courseId={CourseId}&courseEnd={EndDate:o}");
 
 		}
 
@@ -108,8 +133,12 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 					InstructorName = course.InstructorName; 
 					InstructorPhone = course.InstructorPhone; 
 					InstructorEmail = course.InstructorEmail; 
-					Notes = course.Notes; 
-				} 
+					Notes = course.Notes;
+					NotifyOnStart = course.NotifyOnStart; 
+					NotifyOnEnd = course.NotifyOnEnd;
+					CourseTermId = course.CourseTermId;
+
+				}
 				Assessments = await _assessmentRepo.GetAssessmentsForCourseAsync(CourseId); 
 			} 
 		}

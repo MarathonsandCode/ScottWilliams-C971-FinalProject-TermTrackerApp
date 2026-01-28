@@ -11,5 +11,6 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.Repositories
         Task<Course> GetCourseAsync(int courseId);
         Task<int> SaveCourseAsync(Course course);
 		Task<int> DeleteCourseAsync(int courseId);
+		Task<List<Course>> GetAllCoursesAsync();
 	}
 }

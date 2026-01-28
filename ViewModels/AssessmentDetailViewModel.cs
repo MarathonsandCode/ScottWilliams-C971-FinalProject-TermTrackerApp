@@ -1,19 +1,24 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Plugin.LocalNotification;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.Models;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.Repositories;
+using ScottWilliams_C971_FinalProject_TermTrackerApp.Services;
 using ScottWilliams_C971_FinalProject_TermTrackerApp.Views;
 
 namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 {
 	public partial class AssessmentDetailViewModel : ObservableObject, IQueryAttributable 
 	{ 
-		private readonly IAssessmentRepository _repo; 
+		private readonly IAssessmentRepository _repo;
+		private readonly IAppNotificationService _appNotificationService;
 
-		public AssessmentDetailViewModel(IAssessmentRepository repo) 
+		public AssessmentDetailViewModel(IAssessmentRepository repo, IAppNotificationService appNotificationService) 
 		{ 
-			_repo = repo; 
+			_repo = repo;
+			_appNotificationService = appNotificationService;
 		} 
+
 		[ObservableProperty] 
 		private int assessmentId;
 		
@@ -24,17 +29,22 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 		private string type; 
 		
 		[ObservableProperty] 
-		private DateTime dueDate; 
-		
-		[ObservableProperty] 
-		private bool notificationsEnabled;
+		private DateTime dueDate;
+
+		[ObservableProperty]
+		private DateTime startDate;
 
 		[ObservableProperty]
 		private int courseId;
 
+		[ObservableProperty]
+		private bool notifyOnEnd;
 
-		public string NotificationStatus => NotificationsEnabled ? "Enabled" : "Disabled"; 
-		
+		[ObservableProperty]
+		private bool notifyOnStart;
+
+
+
 		[RelayCommand] 
 		private async Task EditAssessmentAsync() 
 		{
@@ -57,9 +67,10 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.ViewModels
 				{ 
 					Title = assessment.Title; 
 					Type = assessment.Type; 
-					DueDate = assessment.DueDate; 
-					NotificationsEnabled = assessment.NotificationsEnabled;
-
+					DueDate = assessment.DueDate;
+					StartDate = assessment.StartDate;
+					NotifyOnEnd = assessment.NotifyOnEnd;
+					NotifyOnStart = assessment.NotifyOnStart;
 					CourseId = assessment.CourseId;
 				} 
 			} 
