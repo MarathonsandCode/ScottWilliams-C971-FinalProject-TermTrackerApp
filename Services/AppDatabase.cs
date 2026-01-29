@@ -21,7 +21,7 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.Services
             Connection = new SQLiteAsyncConnection(dbPath);
 
 			//Connection.DropTableAsync<Assessment>().Wait(); 
-			//Connection.DropTableAsync<Term>().Wait();
+		    //Connection.DropTableAsync<Term>().Wait();
 			//Connection.DropTableAsync<Course>().Wait();
 
 		    Connection.CreateTableAsync<Term>().Wait();

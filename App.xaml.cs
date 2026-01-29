@@ -8,10 +8,21 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp
 {
     public partial class App : Application
     {
-		public App()
+		private readonly DatabaseInitializer _databaseInitializer;
+
+		public App(DatabaseInitializer databaseInitializer)
         {
             InitializeComponent();
+
+			_databaseInitializer = databaseInitializer;
+
 			MainPage = new AppShell();
+		}
+
+		protected override async void OnStart()
+		{
+			base.OnStart();
+			await _databaseInitializer.InitializeAsync();
 		}
 	}
 }

@@ -25,6 +25,8 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp
 			// Services 
 			builder.Services.AddSingleton<AppDatabase>();
 			builder.Services.AddSingleton<IAppNotificationService, AppNotificationService>();
+			builder.Services.AddSingleton<DatabaseInitializer>();
+
 
 			// Repositories 
 			builder.Services.AddSingleton<ITermRepository, TermRepository>();
@@ -57,8 +59,7 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp
 #if DEBUG
 			builder.Logging.AddDebug();
 #endif
-
-            return builder.Build();
+			return builder.Build();
         }
     }
 }
