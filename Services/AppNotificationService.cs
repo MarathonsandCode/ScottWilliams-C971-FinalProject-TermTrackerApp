@@ -47,6 +47,15 @@ namespace ScottWilliams_C971_FinalProject_TermTrackerApp.Services
 					$"{assessment.Title} is due on {assessment.DueDate:d}",
 					assessment.DueDate);
 			}
+
+			if (assessment.NotifyOnStart)
+			{
+				await ScheduleDateNotification(
+					assessment.AssessmentId * AssessmentDueOffset,
+					$"{assessment.Title} is starting today",
+					$"{assessment.Title} Begins on {assessment.StartDate:d}",
+					assessment.StartDate);
+			}
 		}
 
 		public Task CancelAssessmentNotificationsAsync(int assessmentId)
